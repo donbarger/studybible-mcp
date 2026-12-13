@@ -2,7 +2,7 @@
 Tests for agent tool selection.
 
 Verifies that given a natural language user query (without naming a tool),
-a keyword-based scorer selects the correct tool from the 17 available.
+a keyword-based scorer selects the correct tool from the registered TOOLS.
 
 This validates that tool names, descriptions, and parameter descriptions
 contain sufficient discriminating keywords for an LLM agent to pick the
@@ -398,6 +398,32 @@ class TestGetAneContextSelection:
         assert best_tool("What did the ancient Near Eastern cosmology look like for creation texts?") == "get_ane_context"
 
 
+class TestGetTheologyContextSelection:
+    """Queries that should route to get_theology_context."""
+
+    def test_divine_council_scholar(self):
+        assert best_tool("What does Heiser say about the divine council in Psalm 82?") == "get_theology_context"
+
+    def test_theological_scholarship(self):
+        assert best_tool("Get theological scholarship context on the sons of God in Genesis 6") == "get_theology_context"
+
+    def test_theme_by_author(self):
+        assert best_tool("What does Bradley say about domain transfer in Acts 26:18?") == "get_theology_context"
+
+
+class TestGetTorahWeaveSelection:
+    """Queries that should route to get_torah_weave."""
+
+    def test_structural_pairs(self):
+        assert best_tool("Which verses are structurally paired with Genesis 6:1 in the Torah weave?") == "get_torah_weave"
+
+    def test_woven_torah_partners(self):
+        assert best_tool("Show the woven Torah partners for Exodus 14:21") == "get_torah_weave"
+
+    def test_weave_partners(self):
+        assert best_tool("What are the weave partners of Leviticus 19:18?") == "get_torah_weave"
+
+
 # ---------------------------------------------------------------------------
 # Aggregate tests – verify no tool is unreachable
 # ---------------------------------------------------------------------------
@@ -413,6 +439,8 @@ _EXPECTED_TOOLS_TESTED = {
     "graph_enriched_search", "get_study_notes", "get_bible_dictionary",
     "get_ane_context",
     "get_key_terms",
+    "get_theology_context",
+    "get_torah_weave",
 }
 
 
@@ -429,9 +457,24 @@ class TestToolCoverage:
         phantoms = _EXPECTED_TOOLS_TESTED - ALL_TOOLS
         assert not phantoms, f"Test cases reference non-existent tools: {phantoms}"
 
-    def test_tool_count(self):
-        """Sanity check the expected number of tools."""
-        assert len(TOOLS) == 18
+    def test_tool_names_are_unique(self):
+        """No two registered tools may share a name."""
+        names = [tool.name for tool in TOOLS]
+        dupes = {n for n in names if names.count(n) > 1}
+        assert not dupes, f"Duplicate tool names: {dupes}"
+
+    def test_tools_match_server_handlers(self):
+        """Every advertised tool has a handler, and every handler is advertised.
+
+        Checks the real tool list against the server's dispatch table instead
+        of a hard-coded count, so adding a tool only needs its own test cases.
+        """
+        from study_bible_mcp.server import _TOOL_HANDLERS
+
+        assert ALL_TOOLS == set(_TOOL_HANDLERS), (
+            f"Tools without handlers: {ALL_TOOLS - set(_TOOL_HANDLERS)}; "
+            f"handlers not advertised: {set(_TOOL_HANDLERS) - ALL_TOOLS}"
+        )
 
 
 class TestScorerSanity:
