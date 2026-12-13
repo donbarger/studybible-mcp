@@ -1,5 +1,6 @@
 # Core dependencies
-mcp>=1.0.0
+# 1.30.0 fixes the advisories against 1.26.0; 2.x removes Server.list_tools() and breaks server.py
+mcp>=1.30.0,<2
 httpx>=0.25.0
 aiosqlite>=0.19.0
 pydantic>=2.0.0
@@ -7,7 +8,8 @@ click>=8.0.0
 rich>=13.0.0
 
 # SSE / Streamable HTTP transport dependencies (included for Docker builds)
-starlette>=0.32.0
+# 1.3.1 fixes GHSA-86qp-5c8j-p5mr (KEV) and the other advisories against 0.52.1
+starlette>=1.3.1
 uvicorn>=0.24.0
 sse-starlette>=1.6.0
 
