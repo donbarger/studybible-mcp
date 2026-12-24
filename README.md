@@ -91,7 +91,7 @@ Config file locations:
 │                     │     │        │          │   BDB, Abbott-     │  │
 │  ┌───────────────┐  │     │        ▼          │   Smith, Strong's) │  │
 │  │ Claude uses   │◀─┼─────┼── Tool Results    │ • Tagged NT + OT  │  │
-│  │ 18 tools to   │  │     │                   │ • Names + ACAI    │  │
+│  │ 20 tools to   │  │     │                   │ • Names + ACAI    │  │
 │  │ look up data  │  │     │                   │ • Morphology      │  │
 │  └───────────────┘  │     │                   │ • Study Notes     │  │
 │                     │     │                   │ • Bible Dictionary │  │
@@ -109,7 +109,7 @@ When you ask Claude a Bible question:
 4. Results are returned to Claude
 5. Claude synthesises the data into a helpful response
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for a full Mermaid flowchart of all 18 tools and how the agent chains them together.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for a full Mermaid flowchart of all 20 tools and how the agent chains them together.
 
 ### The Database
 
@@ -136,7 +136,7 @@ You can download the pre-built database directly: **[study_bible.db](https://stu
 
 ---
 
-## Available Tools (18)
+## Available Tools (20)
 
 ### Core Text & Language
 
@@ -419,6 +419,42 @@ Returns:
 - Interpretive Significance: God alone passes through the pieces,
   taking the covenant curse entirely upon himself
 ```
+
+### Theological Scholarship
+
+#### 19. `get_theology_context`
+
+Retrieve theological scholarship on a passage or theme from named authors (Heiser, Bradley). Leave out the author to compare them side by side.
+
+**When Claude uses it**: User asks about the divine council, the sons of God, the serpent in Eden, spiritual warfare, the Fall, or salvation and atonement.
+
+**What it returns**: Entries with their author, verse mappings and theme links. Called with no reference or theme, it lists the available themes.
+
+**Example**:
+```
+User: "Who are the gods in Psalm 82?"
+
+Claude calls: get_theology_context(reference="Psalm 82:1", author="heiser")
+```
+
+### Literary Structure
+
+#### 20. `get_torah_weave`
+
+Find the verses structurally paired with a Torah passage under Moshe Kline's Woven Torah hypothesis, which reads Genesis through Deuteronomy as 86 two-dimensional literary units.
+
+**When Claude uses it**: User is studying a passage in Genesis through Deuteronomy, or suspects two Torah passages are deliberately interwoven.
+
+**What it returns**: The literary unit and cell the verse sits in, its horizontal, vertical and sibling partner cells, and what each direction of pairing means. These are pointers, not interpretation: Claude then reads the partners with `lookup_verse`.
+
+**Example**:
+```
+User: "What is Leviticus 19:18 paired with?"
+
+Claude calls: get_torah_weave(reference="Leviticus 19:18")
+```
+
+**Source**: Moshe Kline, chaver.com, CC BY 4.0. Torah books only.
 
 ### Hybrid Search
 
@@ -759,7 +795,7 @@ studybible-mcp/
 ├── src/study_bible_mcp/
 │   ├── server.py              # MCP server (stdio + SSE transports)
 │   ├── database.py            # SQLite queries (async)
-│   ├── tools.py               # 18 tool definitions
+│   ├── tools.py               # 20 tool definitions
 │   ├── hermeneutics.py        # Genre detection & interpretation
 │   └── parsers/
 │       ├── lexicon.py         # TFLSJ, BDB, Abbott-Smith, TBESG, TBESH parsers
@@ -781,7 +817,7 @@ studybible-mcp/
 ├── docs/
 │   ├── SETUP.md               # Quick setup guide
 │   └── SELF_HOST.md           # Self-hosting instructions
-├── ARCHITECTURE.md            # Mermaid flowchart of all 18 tools
+├── ARCHITECTURE.md            # Mermaid flowchart of all 20 tools
 ├── Dockerfile                 # Multi-stage build with database
 ├── fly.toml                   # Fly.io deployment config
 └── pyproject.toml
