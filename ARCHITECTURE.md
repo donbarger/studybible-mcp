@@ -24,6 +24,8 @@ flowchart TD
     EnrichVerse -->|Want semantic parallels| SimilarPassages
     EnrichVerse -->|Want scholarly commentary| StudyNotes
     EnrichVerse -->|Want cultural background| ANEContext
+    EnrichVerse -->|Want theological scholarship| TheologyContext
+    EnrichVerse -->|Torah verse, want structural pairs| TorahWeave
     EnrichVerse -->|Sufficient| Respond
 
     %% === WORD/CONCEPT PATH ===
@@ -94,11 +96,18 @@ flowchart TD
     %% === THEOLOGY PATH ===
     Classify -->|"Theological theme\n(e.g. 'What does the Bible\nsay about salvation?')"| ThemePath
     ThemePath --> CrossRef
+    ThemePath -->|Named scholars' views| TheologyContext
 
     CrossRef["`**get_cross_references**
     Returns: key passages
     for the theme/doctrine`"]
     CrossRef --> LookupVerse
+
+    TheologyContext["`**get_theology_context**
+    Returns: scholarship by
+    author, with verse mappings
+    and theme links`"]
+    TheologyContext --> Respond
 
     %% === COMMENTARY PATH ===
     Classify -->|"Commentary or background\n(e.g. 'Explain Romans 8:28')"| CommentaryPath
@@ -172,6 +181,14 @@ flowchart TD
     ContextDeepen -->|Dictionary background| BibleDict
     ContextDeepen -->|Sufficient| Respond
 
+    %% === TORAH STRUCTURE PATH ===
+    Classify -->|"Torah structure\n(e.g. 'What is Leviticus 19\npaired with?')"| TorahWeave
+    TorahWeave["`**get_torah_weave**
+    Returns: literary unit, cell,
+    and structurally paired
+    verse ranges`"]
+    TorahWeave -->|Read the paired verses| LookupVerse
+
     %% === GRAMMAR PATH ===
     Classify -->|"Grammar question\n(e.g. 'What does V-AAI-3S mean?')"| GrammarPath
     GrammarPath --> ParseMorph
@@ -215,6 +232,8 @@ flowchart TD
     style BibleDict fill:#3498db,stroke:#2178b5,color:#fff
     style KeyTerms fill:#3498db,stroke:#2178b5,color:#fff
     style ANEContext fill:#e67e22,stroke:#cf6d17,color:#fff
+    style TheologyContext fill:#3498db,stroke:#2178b5,color:#fff
+    style TorahWeave fill:#16a085,stroke:#0e6655,color:#fff
 ```
 
 ## Tool Colour Key
@@ -224,8 +243,9 @@ flowchart TD
 | Green | Core text & language | lookup_verse, word_study, search_lexicon, search_by_strongs, get_cross_references, parse_morphology, lookup_name |
 | Purple | Hybrid search | find_similar_passages, graph_enriched_search |
 | Red | Graph knowledge | explore_genealogy, explore_person_events, explore_place, find_connection, people_in_passage |
-| Light blue | Scholarly commentary | get_study_notes, get_bible_dictionary, get_key_terms |
+| Light blue | Scholarly commentary | get_study_notes, get_bible_dictionary, get_key_terms, get_theology_context |
 | Dark orange | Cultural context | get_ane_context |
+| Teal | Literary structure | get_torah_weave |
 | Orange | Agent decisions | Classification and enrichment decision points |
 | Blue | User interaction | Question input and final response |
 
@@ -269,6 +289,14 @@ User question → `get_bible_dictionary` → `get_cross_references`
 **Cultural context study:**
 User question → `get_ane_context` → `lookup_verse`
 (for the passage text) → `get_bible_dictionary` (for background) → response
+
+**Theological scholarship:**
+User question → `get_theology_context` → `lookup_verse`
+(for the mapped verses) → response
+
+**Torah structural reading:**
+User question → `get_torah_weave` → `lookup_verse`
+(for each paired verse range) → response
 
 **Deep passage study with ANE background:**
 User question → `lookup_verse` → `get_study_notes` →
